@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TCG GAMBLING</title>
+    <!-- Importing modern font -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <!-- Multiplayer Login Screen -->
+    <div id="authOverlay" class="auth-overlay">
+        <div class="glass-panel" style="text-align:center; padding: 40px; max-width: 400px; margin: 10vh auto;">
+            <h2>TCG GAMBLING SERVER</h2>
+            <p style="margin-bottom:20px; color:#aaa; font-size:0.9rem;">Register or log back in.</p>
+            <input type="text" id="usernameInput" placeholder="Enter your username..." style="padding:10px; width:100%; border-radius:5px; border:none; margin-bottom:10px;">
+            <input type="password" id="passwordInput" placeholder="Enter a secret password..." style="padding:10px; width:100%; border-radius:5px; border:none; margin-bottom:15px;">
+            <button id="loginBtn" class="cta-button" style="width:100%;">ENTER SERVER</button>
+            <p id="authError" style="color:#f87171; margin-top:10px; font-weight:bold;"></p>
+        </div>
+    </div>
+
+    <!-- Battle Arena Overlay (Hidden until challenged) -->
+    <div id="battleOverlay" class="auth-overlay hidden" style="background:rgba(0,0,0,0.96); z-index: 1000; display:flex; flex-direction:column; align-items:center; justify-content:space-between; padding: 10px 16px; overflow-y:auto; gap:6px;">
+        
+        <!-- Opponent Area -->
+        <div id="opponentArea" style="width: 100%; display: flex; flex-direction: column; align-items: center; gap: 10px;">
+            <div style="color: #ef4444; font-size: 1.5rem; font-weight: bold;">
+                <span id="oppNameDisplay">Opponent</span> | HP: <span id="oppHpDisplay">2000</span> | Mana: <span id="oppManaDisplay">1</span>/<span id="oppMaxManaDisplay">1</span> | Cards in Hand: <span id="oppHandDisplay">5</span>
+            </div>
+            <div id="oppBoard" style="display:flex;flex-wrap:nowrap;gap:8px;height:140px;padding:8px;border:1px dashed rgba(239,68,68,0.35);width:90%;justify-content:center;align-items:center;overflow-x:auto;border-radius:8px;flex-shrink:0;">
+                <!-- Opponent cards go here -->
+            </div>
+        </div>
+        
+        <!-- Battle Controls -->
+        <div style="display:flex; gap:20px; align-items:center;">
+            <div id="battleLog" class="battle-log" style="height:100px; width:400px; font-size:0.9rem; background:rgba(0,0,0,0.8); overflow-y:auto; padding: 10px; border-radius: 5px;"></div>
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+                <button id="endTurnBtn" class="cta-button" style="background:#3b82f6; border-color:#2563eb; width: 150px;">END TURN</button>
+                <div id="turnIndicator" style="color:#fbbf24; font-size:1.2rem; font-weight:bold; text-align:center;">WAITING</div>
+            </div>
+        </div>
+
+        <!-- Player Area -->
+        <div id="playerArea" style="width: 100%; display: flex; flex-direction: column; align-items: center; gap: 10px;">
+            <div id="myBoard" style="display:flex;flex-wrap:nowrap;gap:8px;height:140px;padding:8px;border:1px dashed rgba(16,185,129,0.35);width:90%;justify-content:center;align-items:center;overflow-x:auto;border-radius:8px;flex-shrink:0;">
+                <!-- My cards on board go here -->
+            </div>
+            <div style="color: #10b981; font-size: 1.5rem; font-weight: bold;">
+                <span id="myNameDisplay">You</span> | HP: <span id="myHpDisplay">2000</span> | Mana: <span id="myManaDisplay">1</span>/<span id="myMaxManaDisplay">1</span>
+            </div>
+            
+            <!-- YOUR HAND: scrollable rail -->
+            <div style="width: 100%; display: flex; flex-direction: column; align-items: center; gap: 4px;">
+                <div style="color: #aaa; font-size: 0.8rem; letter-spacing: 1px;">YOUR HAND — click to inspect · drag to board OR press Play</div>
+                <div style="position: relative; width: 95%; display: flex; align-items: center; gap: 6px;">
+                    <button id="handScrollLeft" onclick="document.getElementById('myHand').scrollBy({left:-220,behavior:'smooth'})" style="flex-shrink:0; background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.2); color:white; border-radius:50%; width:36px; height:36px; font-size:1.2rem; cursor:pointer; display:flex; align-items:center; justify-content:center;">‹</button>
+                    <div id="myHand" style="display:flex; gap:10px; flex:1; overflow-x:scroll; padding: 12px 4px 16px 4px; scroll-behavior:smooth; height:210px; align-items:flex-start;">
+                        <!-- Hand cards injected here -->
+                    </div>
+                    <button id="handScrollRight" onclick="document.getElementById('myHand').scrollBy({left:220,behavior:'smooth'})" style="flex-shrink:0; background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.2); color:white; border-radius:50%; width:36px; height:36px; font-size:1.2rem; cursor:pointer; display:flex; align-items:center; justify-content:center;">›</button>
+                </div>
+            </div>
+        </div>
+        <button id="closeBattleBtn" class="cta-button hidden" style="position: absolute; top: 20px; right: 20px;">Return to Lobby</button>
+    </div>
+
+    <!-- Incoming Challenge Popup -->
+    <div id="challengePopup" class="auth-overlay hidden" style="background: rgba(0,0,0,0.8); z-index: 2000;">
+        <div class="glass-panel" style="text-align:center; margin: 20vh auto; max-width:400px; padding:30px;">
+            <h2 id="challengeText" style="color:var(--legendary); margin-bottom:20px;">You are being challenged!</h2>
+            <div style="display:flex; gap:10px; justify-content:center;">
+                <button id="acceptChallengeBtn" class="cta-button" style="background:#10b981; border-color:#059669; padding: 10px 20px;">ACCEPT</button>
+                <button id="declineChallengeBtn" class="cta-button" style="background:#ef4444; border-color:#b91c1c; padding: 10px 20px;">DECLINE</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Card Inspect Overlay -->
+    <div id="cardInspectOverlay" class="auth-overlay hidden" style="background:rgba(0,0,0,0.85); z-index: 3000;">
+        <div class="glass-panel" style="text-align:center; padding: 30px; max-width: 450px; margin: 10vh auto;">
+            <h2 id="inspectTitle" style="color:var(--text-primary); margin-bottom:15px;">Card Viewer</h2>
+            <div id="inspectCardRender" style="display:flex; justify-content:center; margin-bottom:20px;"></div>
+            
+            <div style="display:flex; gap:10px; justify-content:center;">
+                <button id="inspectEquipBtn" class="cta-button" style="background:#10b981; border-color:#059669; flex:1; font-size:0.8rem;">MOVE TO DECK</button>
+                <button id="inspectUpgradeBtn" class="cta-button hidden" style="background:#f59e0b; border-color:#d97706; flex:1; font-size:0.8rem;">UPGRADE (Needs 10)</button>
+                <button id="inspectDeleteBtn" class="cta-button" style="background:#ef4444; border-color:#b91c1c; flex:1; font-size:0.8rem;">DELETE CARD</button>
+                <button id="inspectCloseBtn" class="cta-button" style="background:#475569; border-color:#334155; flex:1; font-size:0.8rem;">CLOSE</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Post-Battle Loot Overlay -->
+    <div id="lootOverlay" class="auth-overlay hidden" style="background:rgba(0,0,0,0.95); z-index: 4000;">
+        <div class="glass-panel" style="width: 90%; max-width: 1000px; margin: 5vh auto; max-height: 90vh; overflow-y: auto;">
+            <h2 id="lootTitle" style="text-align:center; color:#fbbf24; font-size:2rem; margin-bottom:10px;">🏆 VICTORY! CLAIM YOUR SPOILS 🏆</h2>
+            <p style="text-align:center; color:#aaa; margin-bottom:20px;">Select up to 3 cards to permanently steal from your opponent.</p>
+            
+            <div id="lootContainer" style="display: flex; flex-wrap: wrap; gap: 15px; justify-content: center; margin-bottom: 30px;">
+                <!-- Target's cards rendered here -->
+            </div>
+            
+            <div style="display:flex; justify-content:center; position:sticky; bottom:10px;">
+                <button id="stealCardsBtn" class="cta-button" style="background:#10b981; border-color:#059669; font-size: 1.2rem; padding: 15px 40px; box-shadow: 0 0 20px #10b981;">STEAL CARDS (0/3)</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Deck Selector Modal (shown when clicking challenge) -->
+    <div id="deckSelectModal" class="auth-overlay hidden" style="background:rgba(0,0,0,0.92); z-index: 5000;">
+        <div class="glass-panel" style="text-align:center; padding:30px; max-width:560px; width:90%; margin: 10vh auto;">
+            <h2 style="color:var(--legendary); margin-bottom:6px;">⚔️ Choose Your Battle Deck</h2>
+            <p style="color:#94a3b8; font-size:0.85rem; margin-bottom:20px;">Pick a deck with 10+ cards to fight with.</p>
+            <div id="deckSelectList" style="display:flex; flex-direction:column; gap:6px; margin-bottom:20px; max-height:50vh; overflow-y:auto;"></div>
+            <button id="cancelChallengeBtn" class="cta-button" style="background:#475569; border-color:#334155; padding:10px 30px;">CANCEL</button>
+        </div>
+    </div>
+
+    <!-- Player Action Modal: Battle or Trade -->
+    <div id="playerActionModal" class="auth-overlay hidden" style="background:rgba(0,0,0,0.88); z-index: 5500;">
+        <div class="glass-panel" style="text-align:center; padding:35px; max-width:380px; margin: 22vh auto;">
+            <h2 id="actionModalTitle" style="color:var(--legendary); margin-bottom:6px; font-size:1.4rem;">Player</h2>
+            <p style="color:#94a3b8; font-size:0.85rem; margin-bottom:24px;">What do you want to do?</p>
+            <div style="display:flex; gap:12px; justify-content:center; margin-bottom:12px;">
+                <button id="actionBattleBtn" class="cta-button" style="flex:1; background:linear-gradient(135deg,#ef4444,#b91c1c); font-size:1rem; padding:14px;">⚔️ BATTLE</button>
+                <button id="actionTradeBtn" class="cta-button" style="flex:1; background:linear-gradient(135deg,#10b981,#065f46); font-size:1rem; padding:14px;">🔄 TRADE</button>
+            </div>
+            <button id="actionCancelModal" class="cta-button" style="background:#334155; border-color:#475569; width:100%; padding:9px; font-size:0.85rem;">CANCEL</button>
+        </div>
+    </div>
+
+    <!-- Trade Overlay -->
+    <div id="tradeOverlay" class="auth-overlay hidden" style="background:rgba(0,0,0,0.96); z-index: 6000; overflow-y:auto;">
+        <div class="glass-panel" style="width:95%; max-width:880px; margin:4vh auto; padding:25px;">
+            <!-- Header -->
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;">
+                <h2 style="color:var(--legendary); font-size:1.5rem;">🔄 Trading with <span id="tradePartnerName" style="color:#10b981;">...</span></h2>
+                <button id="cancelTradeBtn" class="cta-button" style="background:#ef4444; border-color:#b91c1c; padding:8px 14px; font-size:0.8rem;">✗ CANCEL</button>
+            </div>
+
+            <!-- Offers Row -->
+            <div style="display:flex; gap:16px; margin-bottom:18px;">
+                <div style="flex:1; background:rgba(16,185,129,0.07); border:1px solid rgba(16,185,129,0.3); border-radius:12px; padding:14px;">
+                    <div style="font-weight:700; color:#10b981; margin-bottom:10px; font-size:0.9rem;">✋ YOUR OFFER</div>
+                    <div id="myTradeOffer" style="min-height:60px; display:flex; flex-wrap:wrap; align-content:flex-start;"></div>
+                </div>
+                <div style="flex:1; background:rgba(59,130,246,0.07); border:1px solid rgba(59,130,246,0.3); border-radius:12px; padding:14px;">
+                    <div style="font-weight:700; color:#3b82f6; margin-bottom:10px; font-size:0.9rem;">🤝 THEIR OFFER</div>
+                    <div id="theirTradeOffer" style="min-height:60px; display:flex; flex-wrap:wrap; align-content:flex-start;"></div>
+                </div>
+            </div>
+
+            <!-- Inventory Picker -->
+            <div style="margin-bottom:16px;">
+                <div style="color:#94a3b8; font-size:0.82rem; margin-bottom:6px; font-weight:600; letter-spacing:0.5px;">YOUR INVENTORY — click to add/remove (max 5)</div>
+                <div id="tradeInventoryList" style="max-height:200px; overflow-y:auto; border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:6px; background:rgba(0,0,0,0.3);"></div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div style="display:flex; gap:10px; justify-content:center; margin-bottom:10px;">
+                <button id="lockInBtn" class="cta-button" style="flex:1; background:var(--accent); font-size:0.95rem; padding:12px;">🔒 LOCK IN OFFER</button>
+                <button id="confirmTradeBtn" class="cta-button hidden" style="flex:1; background:#10b981; border-color:#059669; font-size:0.95rem; padding:12px;">✅ CONFIRM TRADE</button>
+            </div>
+            <div id="tradeStatus" style="text-align:center; color:#94a3b8; font-size:0.85rem; min-height:1.2em;"></div>
+        </div>
+    </div>
+
+    <!-- Background Decoration -->
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+
+    <div class="app-container glass-panel">
+        <header style="display:flex; justify-content:space-between; align-items:center;">
+            <div>
+                <h1>🎲 TCG GAMBLING</h1>
+                <p>Pull insane rarities, build decks, and wage war.</p>
+            </div>
+            
+            <!-- Potion Hub & Status -->
+            <div style="display:flex; align-items:center; gap:20px;">
+                <div style="text-align:right;">
+                    <div style="font-weight:bold; color:var(--legendary);">🧪 POTIONS: <span id="potionCount">0</span></div>
+                    <div style="font-weight:bold; color:#3b82f6; margin-top: 2px;">🎰 ROLLS: <span id="rollsCount">0</span></div>
+                    <div id="luckActiveIndicator" class="hidden" style="color:#10b981; font-weight:bold; animation: epicPulse 1s infinite alternate; font-size:0.8rem;">✨ LUCK BOOST ACTIVE ✨</div>
+                </div>
+                <button id="logoutBtn" class="cta-button" style="background:#ef4444; border-color:#b91c1c; font-size:0.8rem; padding: 10px 15px;">LOG OUT</button>
+            </div>
+        </header>
+
+        <!-- Admin Control Panel (Hidden by Default) -->
+        <div id="adminPanel" class="glass-panel hidden" style="border: 2px solid #ef4444; margin-bottom:20px; background:rgba(239,68,68,0.1);">
+            <h2 style="color:#ef4444;">🚨 ADMIN PANEL</h2>
+            <div style="display:flex; gap:10px; margin-top:10px;">
+                <input type="text" id="banInput" placeholder="Target Username" style="padding:8px;">
+                <button id="banSubmitBtn" class="cta-button" style="background:#ef4444; border-color:#991b1b; padding: 8px;">BAN USER</button>
+                <button id="unbanSubmitBtn" class="cta-button" style="background:#10b981; border-color:#059669; padding: 8px;">UNBAN USER</button>
+                <button id="spawnAdminBtn" class="cta-button" style="background:#22c55e; border-color:#166534; padding: 8px;">SPAWN ADMINLEVEL CARD</button>
+            </div>
+            
+            <div style="display:flex; gap:10px; margin-top:10px; border-top: 1px solid #ef4444; padding-top: 10px;">
+                <input type="text" id="giftTarget" placeholder="Target User (or 'Admin')" style="padding:8px; width: 180px;">
+                <select id="giftRarity" style="padding:8px; background:white; color:black; border-radius:4px;">
+                    <option value="Common">Common</option>
+                    <option value="Rare">Rare</option>
+                    <option value="Epic">Epic</option>
+                    <option value="Legendary">Legendary</option>
+                    <option value="Mystic">Mystic</option>
+                    <option value="GodLevel">GodLevel</option>
+                </select>
+                <select id="giftType" style="padding:8px; background:white; color:black; border-radius:4px;">
+                    <option value="Weapon">Weapon</option>
+                    <option value="Spell">Spell</option>
+                    <option value="Animal">Animal</option>
+                    <option value="Player">Player</option>
+                    <option value="God">God</option>
+                    <option value="Artifact">Artifact</option>
+                </select>
+                <button id="adminGiveBtn" class="cta-button" style="background:#8b5cf6; border-color:#6d28d9; padding: 8px;">GIVE CARD TO TARGET</button>
+            </div>
+            
+            <div style="display:flex; gap:10px; margin-top:10px; border-top: 1px solid #ef4444; padding-top: 10px;">
+                <input type="text" id="potionTarget" placeholder="Target User" style="padding:8px; width: 180px;">
+                <input type="number" id="potionAmt" placeholder="Amount" value="5" style="padding:8px; width: 100px;">
+                <button id="adminGivePotionBtn" class="cta-button" style="background:#10b981; border-color:#059669; padding: 8px;">GIVE POTIONS</button>
+            </div>
+
+            <div style="display:flex; gap:10px; margin-top:10px; border-top: 1px solid #ef4444; padding-top: 10px;">
+                <input type="text" id="rollsTarget" placeholder="Target User" style="padding:8px; width: 180px;">
+                <input type="number" id="rollsAmt" placeholder="Amount" value="10" style="padding:8px; width: 100px;">
+                <button id="adminGiveRollsBtn" class="cta-button" style="background:#3b82f6; border-color:#2563eb; padding: 8px;">GIVE ROLLS</button>
+            </div>
+
+            <div style="display:flex; gap:8px; margin-top:10px; border-top: 1px solid #ef4444; padding-top: 10px; flex-wrap:wrap; align-items:center;">
+                <input type="text" id="wipeTarget" placeholder="Target Username" style="padding:8px; width: 140px;">
+                <button id="wipeDeckBtn" class="cta-button" style="background:#f59e0b; border-color:#d97706; padding:8px; font-size:0.8rem;">🗑 WIPE DECKS</button>
+                <button id="wipeInvBtn" class="cta-button" style="background:#ef4444; border-color:#b91c1c; padding:8px; font-size:0.8rem;">🗑 WIPE INV</button>
+                <button id="wipeBothBtn" class="cta-button" style="background:#b91c1c; border-color:#7f1d1d; padding:8px; font-size:0.8rem;">💀 WIPE BOTH</button>
+                <button id="wipeTestersBtn" class="cta-button" style="background:#000; border:2px solid #ef4444; color:#ef4444; padding:8px; font-size:0.75rem; font-weight:bold;">🔥 WIPE ALL TESTERS</button>
+            </div>
+
+            <div style="display:flex; gap:8px; margin-top:10px; border-top: 1px solid #ef4444; padding-top: 10px;">
+                <input type="text" id="ipBanInput" placeholder="IP Address to Ban" style="padding:8px; flex:1;">
+                <button id="ipBanBtn" class="cta-button" style="background:#000; border-color:#333; padding:8px; font-size:0.8rem;">🚫 IP BAN</button>
+            </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="controls" style="margin-bottom: 20px; display:flex; gap:10px; justify-content:center;">
+            <button id="pullButton" class="cta-button">SUMMON CARDS</button>
+            <button id="drinkBtn" class="cta-button" style="background:#8b5cf6; border-color:#6d28d9;">DRINK POTION</button>
+        </div>
+
+        <!-- Inventory & Multiplayer Lobby -->
+        <div class="game-modes">
+            <!-- Left: Card Management -->
+            <div class="inventory glass-panel secondary-panel" style="flex: 1.5;">
+                <h2 style="margin-bottom:10px;">Your Cards</h2>
+                
+                <div style="display:flex; gap: 15px;">
+                    <div style="flex: 1;">
+                        <h3>Inventory</h3>
+                        <div id="inventoryList" class="inventory-list" style="height: 250px;"></div>
+                        <button id="deleteAllBtn" class="cta-button" style="width:100%; margin-top:10px; background:#ef4444; border-color:#b91c1c;">DELETE ALL INVENTORY</button>
+                        <p style="font-size: 0.7rem; color: #aaa; margin-top:5px;">Click to inspect / move to deck</p>
+                    </div>
+                    
+                    <div style="flex: 1;">
+                        <!-- Deck Slot Tabs -->
+                        <div id="deckTabsRow" style="display:flex; gap:5px; margin-bottom:8px; flex-wrap:wrap;"></div>
+                        <div style="display:flex; gap:6px; margin-bottom:8px; align-items:center;">
+                            <input type="text" id="deckNameInput" placeholder="Rename deck..." style="padding:5px 8px; border-radius:6px; border:1px solid rgba(255,255,255,0.2); background:rgba(0,0,0,0.3); color:white; font-size:0.75rem; flex:1; outline:none;">
+                            <button onclick="renameDeck()" style="background:rgba(94,23,235,0.5); border:1px solid rgba(94,23,235,0.7); color:white; border-radius:6px; padding:5px 10px; cursor:pointer; font-size:0.75rem; white-space:nowrap; font-family:'Outfit',sans-serif;">✏️ Rename</button>
+                        </div>
+                        <h3>Active Deck (<span id="deckCountVal">0</span>/20)</h3>
+                        <div id="deckList" class="inventory-list" style="border: 1px dotted var(--accent); height: 250px;"></div>
+                        <p style="font-size: 0.7rem; color: #aaa; margin-top:5px;">Click to return to inventory</p>
+                    </div>
+                </div>
+                
+                <button id="saveDeckBtn" class="cta-button" style="margin-top:15px; font-size:0.9rem; padding: 10px;">💾 SAVE DECK TO SERVER</button>
+            </div>
+
+            <!-- Right: Multiplayer Hub -->
+            <div class="battle-arena glass-panel secondary-panel" style="flex: 1;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                    <h2>Lobby</h2>
+                    <span id="connStatus" style="color:#10b981; font-weight:bold; font-size:0.8rem;">● Online</span>
+                </div>
+                
+                <p style="font-size: 0.8rem; color: #aaa; margin-bottom: 10px; text-align:left;">Click on a player with a valid deck to fight them!</p>
+                <div id="onlinePlayersList" class="inventory-list" style="height: 300px;"></div>
+            </div>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loader" class="loader hidden">
+            <div class="spinner"></div>
+            <p>The AI is weaving your cards from the ether...</p>
+        </div>
+
+        <!-- Result Display Area -->
+        <div id="cardContainer" class="card-container">
+            <!-- Cards will be injected here by Javascript -->
+        </div>
+    </div>
+
+
+
+    <!-- Hand Card Inspector (click a hand card to preview before playing) -->
+    <div id="handCardInspector" class="auth-overlay hidden" style="background:rgba(0,0,0,0.88);z-index:9200;">
+        <div style="display:flex;gap:24px;align-items:flex-start;margin:auto;padding:30px 20px;max-width:780px;width:95%;">
+            <!-- Full card render -->
+            <div id="handInspectCardRender" style="flex-shrink:0;display:flex;justify-content:center;align-items:flex-start;"></div>
+            <!-- Right panel -->
+            <div style="flex:1;display:flex;flex-direction:column;gap:14px;padding-top:6px;">
+                <div>
+                    <div id="handInspectRarity" style="font-size:0.75rem;font-weight:800;letter-spacing:2px;text-transform:uppercase;margin-bottom:4px;opacity:0.8;"></div>
+                    <h2 id="handInspectName" style="font-size:1.8rem;font-weight:900;line-height:1.1;margin-bottom:6px;"></h2>
+                    <div id="handInspectType" style="color:#94a3b8;font-size:0.85rem;margin-bottom:14px;"></div>
+                </div>
+                <!-- Stats row -->
+                <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+                    <div id="handInspectMana" style="background:rgba(59,130,246,0.12);border:1px solid rgba(59,130,246,0.3);border-radius:8px;padding:10px;text-align:center;">
+                        <div style="font-size:1.4rem;font-weight:900;color:#60a5fa;"></div>
+                        <div style="font-size:0.68rem;color:#94a3b8;text-transform:uppercase;letter-spacing:1px;margin-top:2px;">Mana</div>
+                    </div>
+                    <div id="handInspectAtk" style="background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.3);border-radius:8px;padding:10px;text-align:center;">
+                        <div style="font-size:1.4rem;font-weight:900;color:#f87171;"></div>
+                        <div style="font-size:0.68rem;color:#94a3b8;text-transform:uppercase;letter-spacing:1px;margin-top:2px;">Attack</div>
+                    </div>
+                    <div id="handInspectHp" style="background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.3);border-radius:8px;padding:10px;text-align:center;">
+                        <div style="font-size:1.4rem;font-weight:900;color:#34d399;"></div>
+                        <div style="font-size:0.68rem;color:#94a3b8;text-transform:uppercase;letter-spacing:1px;margin-top:2px;">HP</div>
+                    </div>
+                </div>
+                <!-- Abilities -->
+                <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:12px;">
+                    <div style="font-size:0.7rem;font-weight:700;letter-spacing:1px;color:#64748b;text-transform:uppercase;margin-bottom:6px;">Passive</div>
+                    <p id="handInspectPassive" style="color:#e2e8f0;font-size:0.82rem;line-height:1.5;"></p>
+                </div>
+                <div style="background:rgba(139,92,246,0.08);border:1px solid rgba(139,92,246,0.25);border-radius:10px;padding:12px;">
+                    <div id="handInspectActiveLabel" style="font-size:0.7rem;font-weight:700;letter-spacing:1px;color:#8b5cf6;text-transform:uppercase;margin-bottom:6px;"></div>
+                    <p id="handInspectActive" style="color:#e2e8f0;font-size:0.82rem;line-height:1.5;"></p>
+                </div>
+                <!-- Play / Close buttons -->
+                <div style="display:flex;gap:10px;margin-top:4px;">
+                    <button id="handInspectPlayBtn" class="cta-button" style="flex:2;background:linear-gradient(135deg,#10b981,#065f46);font-size:1rem;padding:14px;">▶ Play Card</button>
+                    <button id="handInspectCloseBtn" class="cta-button" style="flex:1;background:#1e293b;border-color:#334155;padding:14px;font-size:0.9rem;">✕ Close</button>
+                </div>
+                <p id="handInspectHint" style="text-align:center;color:#475569;font-size:0.75rem;margin:0;">Or drag the card onto your board to play it</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card Action Menu (floating, appears near clicked board card) -->
+
+    <div id="cardActionMenu" class="hidden" style="position:fixed;z-index:9500;background:rgba(8,8,22,0.97);border:1px solid rgba(139,92,246,0.6);border-radius:16px;padding:18px 14px;min-width:215px;box-shadow:0 0 40px rgba(139,92,246,0.45),0 8px 32px rgba(0,0,0,0.85);backdrop-filter:blur(18px);">
+        <div id="actionMenuTitle" style="color:#fbbf24;font-weight:800;font-size:0.88rem;text-align:center;margin-bottom:14px;letter-spacing:0.5px;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;max-width:185px;"></div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+            <button id="actionAttackCardBtn" class="cta-button" style="background:linear-gradient(135deg,#ef4444,#991b1b);padding:10px 14px;font-size:0.82rem;text-align:left;border-radius:8px;">⚔️ Attack a Card</button>
+            <button id="actionAttackPlayerBtn" class="cta-button" style="background:linear-gradient(135deg,#f59e0b,#92400e);padding:10px 14px;font-size:0.82rem;text-align:left;border-radius:8px;">🎯 Attack Player</button>
+            <button id="actionSkillBtn" class="cta-button" style="background:linear-gradient(135deg,#8b5cf6,#5b21b6);padding:10px 14px;font-size:0.82rem;text-align:left;border-radius:8px;"></button>
+            <button id="actionInspectBtn" class="cta-button" style="background:linear-gradient(135deg,#3b82f6,#2563eb);padding:10px 14px;font-size:0.82rem;text-align:left;border-radius:8px;">🔍 Inspect Details</button>
+            <button id="actionCancelMenuBtn" class="cta-button" style="background:#1e293b;border-color:#334155;padding:8px 14px;font-size:0.78rem;border-radius:8px;">✕ Cancel</button>
+        </div>
+    </div>
+
+    <!-- Block Popup Overlay (shown to the defending player on a face attack) -->
+    <div id="blockPopup" class="auth-overlay hidden" style="background:rgba(0,0,0,0.93);z-index:9800;">
+        <div class="glass-panel" style="max-width:700px;width:92%;margin:6vh auto;padding:30px;text-align:center;border:2px solid rgba(239,68,68,0.6);box-shadow:0 0 60px rgba(239,68,68,0.2);">
+            <h2 id="blockPopupTitle" style="color:#ef4444;font-size:1.5rem;margin-bottom:8px;">⚔️ You're Being Attacked!</h2>
+            <p id="blockPopupDesc" style="color:#94a3b8;font-size:0.88rem;margin-bottom:16px;"></p>
+            <p style="color:#64748b;font-size:0.75rem;margin-bottom:14px;letter-spacing:1px;text-transform:uppercase;">Click cards below to select blockers</p>
+            <div id="blockCardList" style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-bottom:24px;min-height:90px;padding:10px;border:1px dashed rgba(255,255,255,0.1);border-radius:10px;"></div>
+            <div style="display:flex;gap:12px;justify-content:center;">
+                <button id="dontBlockBtn" class="cta-button" style="background:linear-gradient(135deg,#64748b,#334155);flex:1;padding:14px;font-size:0.9rem;">🙈 Don't Block — Take Hit</button>
+                <button id="confirmBlockBtn" class="cta-button" style="background:linear-gradient(135deg,#10b981,#065f46);flex:1;padding:14px;font-size:0.9rem;">🛡️ Block!</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="gacha.js"></script>
+    <script src="client.js"></script>
+</body>
+
+</html>

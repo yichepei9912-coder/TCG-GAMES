@@ -1,0 +1,802 @@
+:root {
+    --bg-primary: #0a0e17;
+    --bg-secondary: #131a2a;
+    --accent: #5e17eb;
+    --accent-glow: rgba(94, 23, 235, 0.6);
+    --text-primary: #e2e8f0;
+    --text-secondary: #94a3b8;
+    
+    /* Rarities */
+    --common: #a0aec0;
+    --rare: #3b82f6;
+    --epic: #8b5cf6;
+    --legendary: #fbbf24;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Outfit', sans-serif;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+    overflow-x: hidden;
+    position: relative;
+}
+
+/* Background Blobs */
+.blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    z-index: -1;
+    opacity: 0.5;
+    animation: drift 10s infinite alternate ease-in-out;
+}
+
+.blob-1 {
+    width: 400px;
+    height: 400px;
+    background: var(--accent);
+    top: -100px;
+    left: -100px;
+}
+
+.blob-2 {
+    width: 500px;
+    height: 500px;
+    background: #172554;
+    bottom: -200px;
+    right: -100px;
+    animation-delay: -5s;
+}
+
+.blob-3 {
+    width: 300px;
+    height: 300px;
+    background: #9333ea;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    opacity: 0.3;
+}
+
+.lobby-status-tag {
+    font-size: 0.7rem;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    display: inline-block;
+}
+
+@keyframes epicPulse {
+    0% { transform: scale(1); filter: brightness(1); }
+    100% { transform: scale(1.05); filter: brightness(1.3); }
+}
+
+@keyframes drift {
+    0% { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(30px, 30px) scale(1.1); }
+}
+
+/* UI Panels */
+.glass-panel {
+    background: rgba(19, 26, 42, 0.4);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 24px;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+}
+
+.app-container {
+    width: 100%;
+    max-width: 1000px;
+    padding: 40px;
+    text-align: center;
+    z-index: 10;
+}
+
+header h1 {
+    font-size: 3rem;
+    font-weight: 800;
+    margin-bottom: 10px;
+    background: linear-gradient(135deg, #fff, #94a3b8);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+header p {
+    color: var(--text-secondary);
+    font-size: 1.1rem;
+    margin-bottom: 30px;
+}
+
+.secondary-panel {
+    padding: 20px;
+    border-radius: 16px;
+    margin-bottom: 30px;
+    display: inline-block;
+    background: rgba(19, 26, 42, 0.7);
+}
+
+.auth-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 500px;
+    margin: 0 auto 30px auto;
+}
+
+label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: var(--text-secondary);
+    align-self: flex-start;
+}
+
+input {
+    width: 100%;
+    padding: 12px 16px;
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: white;
+    border-radius: 8px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 1rem;
+    outline: none;
+    transition: all 0.3s ease;
+}
+
+input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 10px var(--accent-glow);
+}
+
+.auth-hint {
+    font-size: 0.8rem;
+    margin-top: 8px;
+    color: var(--text-secondary);
+}
+
+/* Button */
+.cta-button {
+    background: linear-gradient(135deg, var(--accent), #9333ea);
+    color: white;
+    border: none;
+    padding: 15px 40px;
+    font-size: 1.2rem;
+    font-weight: 800;
+    border-radius: 50px;
+    cursor: pointer;
+    font-family: 'Outfit', sans-serif;
+    box-shadow: 0 4px 15px var(--accent-glow);
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+
+.cta-button:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px var(--accent-glow);
+    filter: brightness(1.2);
+}
+
+.cta-button:active:not(:disabled) {
+    transform: translateY(1px);
+}
+
+.cta-button:disabled {
+    background: #334155;
+    color: #64748b;
+    box-shadow: none;
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+/* Loading State */
+.loader {
+    margin-top: 30px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+}
+
+.loader.hidden {
+    display: none;
+}
+
+.spinner {
+    width: 40px;
+    height: 40px;
+    border: 4px solid rgba(255, 255, 255, 0.1);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 1s infinite linear;
+}
+
+@keyframes spin {
+    100% { transform: rotate(360deg); }
+}
+
+/* Cards area */
+.card-container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 20px;
+    margin-top: 40px;
+    min-height: 200px;
+}
+
+/* The Card Itself */
+.gacha-card {
+    width: 250px;
+    height: 380px;
+    background: rgba(20, 20, 30, 0.8);
+    border-radius: 16px;
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+    border: 2px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    opacity: 0;
+    transform: translateY(20px) scale(0.9);
+    animation: popIn 0.5s forwards cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.gacha-card:hover {
+    transform: translateY(-10px) scale(1.02);
+}
+
+@keyframes popIn {
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* Rarity Color Themes */
+.card-Common { border-color: var(--common); }
+.card-Common:hover { box-shadow: 0 10px 30px rgba(160, 174, 192, 0.3); }
+.card-Common::before { background: radial-gradient(circle at top right, var(--common), transparent 70%); }
+
+.card-Rare { border-color: var(--rare); }
+.card-Rare:hover { box-shadow: 0 10px 30px rgba(59, 130, 246, 0.3); }
+.card-Rare::before { background: radial-gradient(circle at top right, var(--rare), transparent 70%); }
+
+.card-Epic { border-color: var(--epic); }
+.card-Epic:hover { box-shadow: 0 10px 30px rgba(139, 92, 246, 0.4); }
+.card-Epic::before { background: radial-gradient(circle at top right, var(--epic), transparent 70%); }
+
+.card-Legendary { 
+    border-color: var(--legendary); 
+    background: rgba(40, 35, 15, 0.9);
+}
+.card-Legendary:hover { box-shadow: 0 10px 30px rgba(251, 191, 36, 0.5); }
+.card-Legendary::before { background: radial-gradient(circle at top right, var(--legendary), transparent 70%); }
+
+/* Card pseudo element for inner glow */
+.gacha-card::before {
+    content: '';
+    position: absolute;
+    top: 0; right: 0; bottom: 0; left: 0;
+    opacity: 0.15;
+    z-index: 0;
+    pointer-events: none;
+}
+
+.card-content {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.card-rarity {
+    text-transform: uppercase;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+    align-self: flex-end;
+    margin-bottom: 10px;
+}
+
+.card-Common .card-rarity { color: var(--common); }
+.card-Rare .card-rarity { color: var(--rare); }
+.card-Epic .card-rarity { color: var(--epic); }
+.card-Legendary .card-rarity { color: var(--legendary); text-shadow: 0 0 5px var(--legendary); }
+
+.card-image-placeholder {
+    width: 100%;
+    height: 140px;
+    background: rgba(0,0,0,0.4);
+    border-radius: 8px;
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+}
+
+.card-name {
+    font-size: 1.2rem;
+    font-weight: 800;
+    margin-bottom: 10px;
+    line-height: 1.2;
+}
+
+.card-desc {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    line-height: 1.4;
+    flex-grow: 1;
+    overflow-y: auto;
+}
+
+.card-stats {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 15px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.stat-val.atk { color: #f87171; }
+.stat-val.def { color: #60a5fa; }
+
+/* Guide Panel */
+.guide-panel {
+    margin-top: 40px;
+    max-width: 600px;
+    text-align: center;
+    color: var(--text-secondary);
+    padding: 20px;
+    background: rgba(0,0,0,0.5);
+    border-radius: 12px;
+    border: 1px dashed rgba(255,255,255,0.2);
+}
+
+.guide-panel h3 {
+    color: var(--text-primary);
+    margin-bottom: 10px;
+    font-size: 1.1rem;
+}
+
+code {
+    background: #334155;
+    padding: 2px 6px;
+    border-radius: 4px;
+    color: #e2e8f0;
+}
+
+/* NEW TCG BATTLE STYLES */
+.game-modes {
+    display: flex;
+    gap: 20px;
+    margin-top: 20px;
+    width: 100%;
+}
+.inventory, .battle-arena {
+    flex: 1;
+    text-align: center;
+}
+.inventory-list {
+    max-height: 250px;
+    overflow-y: auto;
+    margin-top: 15px;
+    text-align: left;
+}
+.inv-item {
+    padding: 10px;
+    margin-bottom: 5px;
+    background: rgba(0,0,0,0.4);
+    border-left: 4px solid #ccc;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: all 0.2s ease;
+}
+.inv-item:hover { background: rgba(255,255,255,0.1); transform: scale(1.02); }
+.inv-item.common { border-color: var(--common); color: var(--common); }
+.inv-item.rare { border-color: var(--rare); color: var(--rare); }
+.inv-item.epic { border-color: var(--epic); color: var(--epic); }
+.inv-item.legendary { border-color: var(--legendary); color: var(--legendary); }
+.inv-item.mystic { border-color: #ff00ff; color: #ff00ff; }
+
+.arena-slots {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    margin: 20px 0;
+}
+.slot {
+    width: 160px;
+    height: 80px;
+    background: rgba(0,0,0,0.5);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: bold;
+    border: 1px solid var(--accent);
+}
+.vs { font-size: 1.5rem; font-weight: 900; font-style: italic; color: #f87171; text-shadow: 0 0 10px rgba(248,113,113, 0.5); }
+.battle-log {
+    margin-top: 15px;
+    font-size: 0.85rem;
+    color: #ccc;
+    background: rgba(0,0,0,0.6);
+    padding: 15px;
+    border-radius: 8px;
+    text-align: left;
+    height: 150px;
+    overflow-y: auto;
+    border: 1px solid rgba(255,255,255,0.1);
+}
+.battle-log p { margin-bottom: 5px; }
+
+/* Mystic Rarity Theme */
+.card-Mystic { border-color: #ff00ff; background: rgba(30, 5, 30, 0.92); }
+.card-Mystic:hover { box-shadow: 0 0 40px rgba(255, 0, 255, 0.7), 0 0 80px rgba(255, 0, 255, 0.3); }
+.card-Mystic::before { background: radial-gradient(circle at top right, #ff00ff, transparent 70%); }
+.card-Mystic .card-rarity { color: #ff00ff; text-shadow: 0 0 10px #ff00ff, 0 0 20px #ff00ff; }
+.card-Mystic::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 16px;
+    background: linear-gradient(135deg, transparent 40%, rgba(255,0,255,0.08) 50%, transparent 60%);
+    background-size: 200% 200%;
+    animation: shimmerCard 3s infinite linear;
+    pointer-events: none;
+    z-index: 2;
+}
+
+/* GodLevel Theme */
+.card-GodLevel { 
+    border-color: #ffffff; 
+    background: rgba(5, 5, 15, 0.97);
+    box-shadow: 0 0 20px rgba(255,255,255,0.3), 0 0 60px rgba(255,255,255,0.1);
+}
+.card-GodLevel:hover { 
+    box-shadow: 0 0 60px rgba(255,255,255,0.8), 0 0 120px rgba(180,180,255,0.4); 
+    transform: translateY(-12px) scale(1.03);
+}
+.card-GodLevel::before { background: radial-gradient(circle at top right, #ffffff, transparent 70%); }
+.card-GodLevel .card-rarity { 
+    color: #ffffff; 
+    text-shadow: 0 0 10px #ffffff, 0 0 30px #aaaaff;
+    animation: godTextPulse 2s infinite alternate;
+}
+.card-GodLevel::after {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: 18px;
+    background: conic-gradient(from 0deg, #fff, #aaf, #fff, #faa, #fff, #afa, #fff);
+    background-size: 400%;
+    animation: godBorder 4s linear infinite;
+    z-index: -1;
+    pointer-events: none;
+}
+
+@keyframes godBorder {
+    0% { background-position: 0% 50%; filter: hue-rotate(0deg); }
+    100% { background-position: 300% 50%; filter: hue-rotate(360deg); }
+}
+@keyframes godTextPulse {
+    0% { text-shadow: 0 0 5px #fff, 0 0 10px #fff; letter-spacing: 2px; }
+    100% { text-shadow: 0 0 15px #fff, 0 0 40px #aaaaff; letter-spacing: 3px; }
+}
+
+/* AdminLevel Theme */
+.card-AdminLevel { 
+    border: 5px dashed #ef4444;
+    background: rgba(20, 0, 0, 0.97);
+}
+.card-AdminLevel:hover { 
+    box-shadow: 0 0 60px rgba(239,68,68,0.8);
+    transform: translateY(-10px) skewX(-1deg);
+}
+.card-AdminLevel .card-rarity { color: #ef4444; animation: adminTextGlitch 0.3s infinite; }
+
+@keyframes adminTextGlitch {
+    0% { clip-path: inset(0 0 0 0); transform: none; }
+    25% { clip-path: inset(10% 0 80% 0); transform: translate(-2px, 1px); color: #00ffff; }
+    50% { clip-path: inset(70% 0 5% 0); transform: translate(2px, -1px); color: #ff00ff; }
+    75% { clip-path: inset(30% 0 40% 0); transform: translate(1px, 2px); }
+    100% { clip-path: inset(0 0 0 0); transform: none; }
+}
+
+/* Card shimmer animation (used by Mystic) */
+@keyframes shimmerCard {
+    0% { background-position: 200% 0%; }
+    100% { background-position: -200% 0%; }
+}
+
+/* Image Visual Filters Based on Rarity */
+.img-filter-Common { filter: grayscale(10%); }
+.img-filter-Rare { filter: saturate(1.2) drop-shadow(0 0 5px var(--rare)); }
+.img-filter-Epic { 
+    filter: saturate(1.5) contrast(1.1) drop-shadow(0 0 10px var(--epic)); 
+    animation: epicPulse 3s infinite alternate; 
+}
+.img-filter-Legendary { 
+    filter: saturate(2) contrast(1.3) sepia(30%) drop-shadow(0 0 15px var(--legendary)); 
+    border: 2px solid var(--legendary) !important;
+}
+.img-filter-Mystic { 
+    filter: saturate(3) contrast(1.5) drop-shadow(0 0 20px #ff00ff); 
+    border: 3px solid #ff00ff !important;
+    animation: mysticHue 2s infinite linear; 
+}
+.img-filter-GodLevel { 
+    filter: brightness(2) saturate(0) contrast(1.5) drop-shadow(0 0 30px #ffffff); 
+    border: 4px solid #ffffff !important;
+    animation: godLevelAscension 1.5s infinite alternate; 
+}
+.img-filter-AdminLevel { 
+    filter: invert(1) sepia(1) saturate(5) hue-rotate(300deg) drop-shadow(0 0 50px #ef4444); 
+    border: 5px dashed #ef4444 !important;
+    animation: adminGlitch 0.2s infinite linear; 
+}
+
+@keyframes godLevelAscension {
+    0% { filter: brightness(1.5) saturate(0) drop-shadow(0 0 20px #ffffff); transform: scale(1); }
+    100% { filter: brightness(3) saturate(0) drop-shadow(0 0 50px #ffffff); transform: scale(1.1); }
+}
+
+@keyframes adminGlitch {
+    0% { filter: invert(1) sepia(1) saturate(5) hue-rotate(300deg) drop-shadow(0 0 20px #ef4444); transform: skewX(2deg); }
+    50% { filter: invert(1) sepia(1) saturate(10) hue-rotate(330deg) drop-shadow(0 0 50px #000000); transform: skewX(-2deg); }
+    100% { filter: invert(1) sepia(1) saturate(5) hue-rotate(300deg) drop-shadow(0 0 20px #ef4444); transform: skewX(0deg); }
+}
+
+.loot-selected {
+    outline: 4px solid #10b981 !important;
+    transform: scale(1.05) !important;
+    box-shadow: 0 0 30px #10b981 !important;
+}
+
+@keyframes epicPulse {
+    0% { filter: saturate(1.2) drop-shadow(0 0 5px var(--epic)); }
+    100% { filter: saturate(2) drop-shadow(0 0 15px var(--epic)); }
+}
+
+@keyframes mysticHue {
+    0% { filter: hue-rotate(0deg) saturate(3) drop-shadow(0 0 20px #ff00ff); }
+    100% { filter: hue-rotate(360deg) saturate(3) drop-shadow(0 0 20px #00ffff); }
+}
+
+/* SPECIAL CLASS VISUALS */
+.type-God .card-image-placeholder {
+    filter: invert(1) hue-rotate(180deg) saturate(2) drop-shadow(0 0 20px rgba(255,255,255,1)) !important;
+    animation: godPulse 2s infinite alternate !important;
+}
+
+.type-Artifact .card-image-placeholder {
+    animation: artifactFade 4s infinite ease-in-out !important;
+    filter: sepia(1) hue-rotate(-50deg) saturate(3) drop-shadow(0 0 10px #ff0044) !important;
+}
+
+@keyframes godPulse {
+    0% { transform: scale(1); filter: invert(1) hue-rotate(180deg) saturate(2) drop-shadow(0 0 10px white); }
+    100% { transform: scale(1.05); filter: invert(1) hue-rotate(180deg) saturate(3) drop-shadow(0 0 30px white); }
+}
+
+@keyframes artifactFade {
+    0% { opacity: 1; }
+    50% { opacity: 0.4; }
+    100% { opacity: 1; }
+}
+
+/* Auth and Full Screen Overlays */
+.auth-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(15, 23, 42, 0.95);
+    z-index: 9999;
+    display: flex;
+    justify-content: center;
+    backdrop-filter: blur(10px);
+}
+.hidden { display: none !important; }
+
+/* =============================================
+   DECK SLOT TABS
+   ============================================= */
+.deck-tab-btn {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    color: var(--text-secondary);
+    border-radius: 8px;
+    padding: 5px 10px;
+    cursor: pointer;
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.4;
+    text-align: center;
+    min-width: 58px;
+    transition: all 0.2s ease;
+}
+
+.deck-tab-btn:hover {
+    background: rgba(94,23,235,0.25);
+    border-color: var(--accent);
+    color: var(--text-primary);
+}
+
+.deck-tab-active {
+    background: rgba(94,23,235,0.45) !important;
+    border-color: var(--accent) !important;
+    color: #fff !important;
+    box-shadow: 0 0 12px rgba(94,23,235,0.35);
+}
+
+/* =============================================
+   BATTLE HAND RAIL — Scrollable Card Strip
+   ============================================= */
+
+#myHand {
+    scrollbar-width: thin;
+    scrollbar-color: var(--accent) rgba(255,255,255,0.05);
+}
+
+#myHand::-webkit-scrollbar {
+    height: 6px;
+}
+
+#myHand::-webkit-scrollbar-track {
+    background: rgba(255,255,255,0.05);
+    border-radius: 10px;
+}
+
+#myHand::-webkit-scrollbar-thumb {
+    background: var(--accent);
+    border-radius: 10px;
+}
+
+/* Individual mini card in hand */
+.hand-card-wrapper {
+    flex-shrink: 0;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    cursor: pointer;
+}
+
+.hand-card-wrapper:hover {
+    transform: translateY(-12px) scale(1.04);
+    z-index: 10;
+}
+
+.hand-card-wrapper.dragging {
+    opacity: 0.5;
+    transform: scale(0.95);
+}
+
+.hand-mini-card {
+    width: 130px;
+    border-radius: 10px;
+    border: 2px solid rgba(255,255,255,0.15);
+    background: rgba(14,14,26,0.96);
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.6);
+    font-size: 0.72rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.hand-mini-card.card-Common  { border-color: var(--common); }
+.hand-mini-card.card-Rare    { border-color: var(--rare);   box-shadow: 0 0 12px rgba(59,130,246,0.5); }
+.hand-mini-card.card-Epic    { border-color: var(--epic);   box-shadow: 0 0 14px rgba(139,92,246,0.55); }
+.hand-mini-card.card-Legendary { border-color: var(--legendary); box-shadow: 0 0 16px rgba(251,191,36,0.6); }
+.hand-mini-card.card-Mystic  { border-color: #ff00ff; box-shadow: 0 0 18px rgba(255,0,255,0.6); }
+.hand-mini-card.card-GodLevel { border-color: #fff; box-shadow: 0 0 22px rgba(255,255,255,0.7); }
+
+.hand-card-img {
+    width: 100%;
+    height: 76px;
+    object-fit: cover;
+    border-radius: 6px 6px 0 0;
+    display: block;
+}
+
+.hand-card-info {
+    padding: 5px 6px 6px;
+    background: rgba(0,0,0,0.35);
+}
+
+.hand-card-name {
+    font-weight: 800;
+    font-size: 0.72rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: #f1f5f9;
+    line-height: 1.2;
+    margin-bottom: 3px;
+}
+
+.hand-card-cost {
+    font-size: 0.66rem;
+    color: #94a3b8;
+    white-space: nowrap;
+    display: flex;
+    gap: 5px;
+}
+
+.hand-card-cost span { font-weight: 700; }
+
+/* Rarity label strip */
+.hand-card-rarity-bar {
+    font-size: 0.55rem;
+    font-weight: 900;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    text-align: center;
+    padding: 2px 0;
+    opacity: 0.85;
+}
+.hand-card-rarity-bar.c-Common   { color: var(--common); background: rgba(160,174,192,0.08); }
+.hand-card-rarity-bar.c-Rare     { color: var(--rare);   background: rgba(59,130,246,0.1); }
+.hand-card-rarity-bar.c-Epic     { color: var(--epic);   background: rgba(139,92,246,0.1); }
+.hand-card-rarity-bar.c-Legendary{ color: var(--legendary); background: rgba(251,191,36,0.1); }
+.hand-card-rarity-bar.c-Mystic   { color: #ff00ff; background: rgba(255,0,255,0.1); }
+.hand-card-rarity-bar.c-GodLevel { color: #fff; background: rgba(255,255,255,0.08); }
+
+/* Uses remaining badge */
+.hand-uses-badge {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    background: rgba(0,0,0,0.8);
+    color: #fbbf24;
+    font-size: 0.65rem;
+    font-weight: 900;
+    border-radius: 5px;
+    padding: 1px 5px;
+    line-height: 1.4;
+    z-index: 5;
+    border: 1px solid rgba(251,191,36,0.5);
+}
+
+/* Exhausted card (0 uses left) */
+.hand-mini-card.exhausted {
+    filter: grayscale(85%) brightness(0.45);
+}
+
+.hand-uses-badge.exhausted-badge {
+    color: #ef4444;
+    border-color: rgba(239,68,68,0.5);
+}
+
+/* Board drop zone glow while dragging a hand card */
+#myBoard.drop-active {
+    border: 2px dashed #10b981 !important;
+    background: rgba(16,185,129,0.06) !important;
+    box-shadow: inset 0 0 30px rgba(16,185,129,0.12);
+    transition: all 0.2s;
+}
